@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Embarque Pro</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Mulish:wght@400;500;600;700&display=swap');
+:root{
+  --g:#00C47A;--gd:#008F58;--gl:#D0F7E8;--gt:#003D26;
+  --b:#1A6BFF;--bl:#DDEAFF;--bt:#0030A0;
+  --a:#FF8A00;--al:#FFF0DC;--at:#7A3A00;
+  --r:#FF4444;--rl:#FFE8E8;--rt:#7A0000;
+  --p:#8B5CF6;--pl:#EDE9FE;--pt:#3B0764;
+  --bg:#F0EEE8;--card:#FFFFFF;--card2:#F8F7F3;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.15);
+  --text:#18180F;--text2:#6B6A62;--text3:#ABABAA;
+  --shadow:0 2px 12px rgba(0,0,0,0.08);
+  --shadow2:0 8px 32px rgba(0,0,0,0.14);
+  --mono:'IBM Plex Mono',monospace;
+  --sans:'Mulish',sans-serif;
+  --display:'Syne',sans-serif;
+  --r4:4px;--r8:8px;--r12:12px;--r16:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);font-family:var(--sans);color:var(--text);font-size:15px;-webkit-font-smoothing:antialiased}
+button{font-family:var(--sans);cursor:pointer}
+input{font-family:var(--sans)}
+#loading{position:fixed;inset:0;background:var(--g);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;transition:opacity .4s}
+#loading.hide{opacity:0;pointer-events:none}
+.load-logo{font-family:var(--display);font-size:32px;font-weight:800;color:#fff;margin-bottom:8px}
+.load-sub{font-size:13px;color:rgba(255,255,255,.7)}
+.load-dots{display:flex;gap:6px;margin-top:20px}
+.load-dots span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5);animation:pulse 1.2s ease-in-out infinite}
+.load-dots span:nth-child(2){animation-delay:.2s}
+.load-dots span:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+#login-screen{display:none;position:fixed;inset:0;background:var(--bg);z-index:100;overflow-y:auto}
+#login-screen.on{display:block}
+.login-hero{background:var(--g);padding:48px 24px 36px;text-align:center}
+.login-hero h1{font-family:var(--display);font-size:30px;font-weight:800;color:#fff;letter-spacing:-.5px}
+.login-hero p{font-size:13px;color:rgba(255,255,255,.8);margin-top:6px}
+.login-truck{font-size:52px;margin-bottom:12px;display:block}
+.login-box{background:var(--card);border-radius:20px 20px 0 0;margin-top:-16px;padding:28px 20px 40px;min-height:calc(100vh - 200px)}
+.login-tabs{display:flex;background:var(--card2);border-radius:var(--r8);padding:3px;margin-bottom:24px}
+.login-tab{flex:1;padding:9px;border-radius:6px;border:none;background:transparent;font-size:13px;font-weight:700;color:var(--text2);transition:all .2s}
+.login-tab.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.lfield{margin-bottom:16px}
+.lfield label{display:block;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.lfield input{width:100%;height:46px;border:1.5px solid var(--border2);border-radius:var(--r8);padding:0 14px;font-size:14px;background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
+.lfield input:focus{border-color:var(--g);background:#fff}
+.lbtn{width:100%;height:50px;background:var(--g);color:#fff;border:none;border-radius:var(--r12);font-size:16px;font-weight:800;letter-spacing:-.2px;margin-top:8px;transition:opacity .15s,transform .1s;font-family:var(--display)}
+.lbtn:active{transform:scale(.98);opacity:.9}
+.lerr{background:var(--rl);color:var(--rt);border:1px solid var(--r);border-radius:var(--r8);padding:10px 14px;font-size:13px;margin-bottom:14px;display:none;font-weight:600}
+.lerr.on{display:block}
+#app{max-width:480px;margin:0 auto;min-height:100vh;display:none;flex-direction:column}
+#app.on{display:flex}
+.hdr{background:var(--g);padding:14px 16px 12px;display:flex;align-items:center;gap:12px}
+.hdr-logo{font-family:var(--display);font-size:20px;font-weight:800;color:#fff;flex:1;letter-spacing:-.3px}
+.hdr-user{background:rgba(255,255,255,.2);border:none;border-radius:99px;padding:6px 12px;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
+.nav{background:var(--card);border-bottom:1px solid var(--border);display:flex;position:sticky;top:0;z-index:10}
+.nav-btn{flex:1;border:none;background:none;padding:10px 2px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;color:var(--text2);border-bottom:2px solid transparent;transition:color .15s;letter-spacing:.02em;text-transform:uppercase}
+.nav-btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn.on{color:var(--g);border-bottom-color:var(--g)}
+.content{flex:1;padding:14px 12px;overflow-y:auto}
+.screen{display:none}.screen.on{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r16);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card-title{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+.field{margin-bottom:14px}.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.field input{width:100%;height:44px;border:1.5px solid var(--border2);border-radius:var(--r8);padding:0 14px;font-size:14px;background:var(--bg);color:var(--text);outline:none;transition:all .15s}
+.field input:focus{border-color:var(--g);background:#fff}
+.pick-field{width:100%;height:44px;border:1.5px solid var(--border2);border-radius:var(--r8);padding:0 14px;background:var(--bg);display:flex;align-items:center;gap:10px;cursor:pointer;transition:border-color .15s}
+.pick-field:active{background:#eee}
+.pick-field svg{width:18px;height:18px;stroke:var(--text2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.pf-lbl{flex:1;font-size:14px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-lbl.ok{color:var(--text)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px 16px;border-radius:var(--r12);font-size:14px;font-weight:700;cursor:pointer;border:none;transition:opacity .15s,transform .1s}
+.btn:active{transform:scale(.98);opacity:.88}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn-g{background:var(--g);color:#fff}
+.btn-r{background:var(--rl);color:var(--rt);border:1px solid var(--r)!important}
+.btn-o{background:transparent;color:var(--text);border:1.5px solid var(--border2)}
+.btn-a{background:var(--al);color:var(--at);border:1px solid var(--a)!important}
+.btn-sm{padding:6px 12px;font-size:12px;width:auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r12);padding:12px 14px;box-shadow:var(--shadow)}
+.stat-l{font-size:11px;color:var(--text2);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.stat-v{font-size:28px;font-weight:800;color:var(--text);font-family:var(--display);letter-spacing:-1px}
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.li:last-child{border-bottom:none}
+.li-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.li-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ig{background:var(--gl);color:var(--gt)}
+.ib{background:var(--bl);color:var(--bt)}
+.ia{background:var(--al);color:var(--at)}
+.li-info{flex:1;min-width:0}
+.li-info strong{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-info span{font-size:12px;color:var(--text2);display:block}
+.mono{font-family:var(--mono)}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;flex-shrink:0}
+.badge-g{background:var(--gl);color:var(--gt)}
+.badge-b{background:var(--bl);color:var(--bt)}
+.badge-k{background:#EBEBEB;color:#555}
+.badge-a{background:var(--al);color:var(--at)}
+.badge-p{background:var(--pl);color:var(--pt)}
+.empty{text-align:center;padding:40px 16px;color:var(--text2);font-size:14px}
+.empty svg{width:44px;height:44px;stroke:var(--text3);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 12px}
+.alert{padding:10px 14px;border-radius:var(--r8);font-size:13px;margin-bottom:12px;display:none;font-weight:600}
+.alert.on{display:block}
+.al-s{background:var(--gl);color:var(--gt);border:1px solid #5DCAA5}
+.al-e{background:var(--rl);color:var(--rt);border:1px solid var(--r)}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tab{flex:1;padding:9px 4px;border-radius:var(--r8);font-size:12px;font-weight:700;border:1.5px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s;text-transform:uppercase;letter-spacing:.03em}
+.tab.on{background:var(--g);color:#fff;border-color:var(--gd)}
+.sec{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin:16px 0 8px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center}
+.overlay.on{display:flex}
+.sheet{background:var(--card);border-radius:20px 20px 0 0;padding:16px 14px 24px;width:100%;max-width:480px;max-height:88vh;display:flex;flex-direction:column}
+.sheet-handle{width:36px;height:4px;background:var(--border2);border-radius:99px;margin:0 auto 14px;flex-shrink:0}
+.sheet-title{font-size:17px;font-weight:800;margin-bottom:12px;flex-shrink:0;font-family:var(--display)}
+.ss{position:relative;flex-shrink:0;margin-bottom:10px}
+.ss svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:var(--text2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ss input{width:100%;height:42px;border:1.5px solid var(--border2);border-radius:var(--r8);padding:0 12px 0 36px;font-size:14px;outline:none;background:var(--bg)}
+.sheet-list{overflow-y:auto;flex:1}
+.s-row{display:flex;align-items:center;gap:10px;padding:11px 8px;border-bottom:1px solid var(--border);cursor:pointer;border-radius:var(--r8);transition:background .1s}
+.s-row:last-child{border-bottom:none}
+.s-row:active,.s-row.sel{background:var(--gl)}
+.s-row-info{flex:1;min-width:0}
+.s-row-info strong{font-size:14px;font-weight:700;display:block}
+.s-row-info span{font-size:12px;color:var(--text2)}
+.chk svg{width:18px;height:18px;stroke:var(--g);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.item-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)}
+.item-row:last-child{border-bottom:none}
+.item-info{flex:1;min-width:0}
+.item-info strong{font-size:13px;font-weight:700;display:block}
+.item-info span{font-size:11px;color:var(--text2);font-family:var(--mono)}
+.qc{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.qb{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border2);background:var(--bg);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.qb:active{background:#ddd}
+.qv{width:42px;text-align:center;border:1.5px solid var(--border2);border-radius:6px;height:30px;font-family:var(--mono);font-size:13px;background:var(--bg)}
+.add-row{display:flex;gap:8px;align-items:flex-end}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--bl);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--bt);flex-shrink:0;font-family:var(--display)}
+.gravar{background:var(--g);color:#fff;border:none;border-radius:var(--r12);padding:16px;font-family:var(--display);font-size:17px;font-weight:800;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px;transition:opacity .15s,transform .1s;box-shadow:0 4px 16px rgba(0,196,122,.35)}
+.gravar:active{transform:scale(.98);opacity:.9}
+.gravar svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.filter-row{display:flex;gap:8px;margin-bottom:12px}
+.filter-row input{flex:1;height:40px;border:1.5px solid var(--border2);border-radius:var(--r8);padding:0 12px;font-size:13px;outline:none;background:var(--card)}
+.emb-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r16);padding:14px;margin-bottom:10px;cursor:pointer;transition:border-color .15s,transform .1s;box-shadow:var(--shadow)}
+.emb-card:active{transform:scale(.99);border-color:var(--g)}
+.emb-card.finalizado{border-left:3px solid var(--p)}
+.emb-top{display:flex;gap:10px;align-items:flex-start}
+.emb-info{flex:1;min-width:0}
+.placa{font-size:16px;font-weight:800;font-family:var(--mono);letter-spacing:.5px}
+.sub{font-size:12px;color:var(--text2);margin-top:2px}
+.emb-right{text-align:right;flex-shrink:0}
+.dtable{width:100%;border-collapse:collapse;font-size:13px}
+.dtable th{text-align:left;font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--border)}
+.dtable td{padding:10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.dtable tr:last-child td{border-bottom:none}
+.dtable .num{text-align:right;font-family:var(--mono);font-weight:700}
+.dtable .sold{color:var(--gt);font-weight:800}
+.spinner{width:20px;height:20px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+#save-ind{position:fixed;top:12px;right:12px;background:var(--gt);color:#fff;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;z-index:300;display:none;align-items:center;gap:6px;box-shadow:var(--shadow2)}
+#save-ind.on{display:flex}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="load-logo">🚚 Embarque Pro</div>
+  <div class="load-sub">Carregando dados...</div>
+  <div class="load-dots"><span></span><span></span><span></span></div>
+</div>
+
+<div id="save-ind"><div class="spinner"></div>Salvando...</div>
+
+<div id="login-screen">
+  <div class="login-hero">
+    <span class="login-truck">🚚</span>
+    <h1>Embarque Pro</h1>
+    <p>Controle de carregamento</p>
+  </div>
+  <div class="login-box">
+    <div class="login-tabs">
+      <button class="login-tab on" id="lt-login" onclick="loginTab('login')">Entrar</button>
+      <button class="login-tab" id="lt-reg" onclick="loginTab('reg')">Cadastrar</button>
+    </div>
+    <div id="lerr" class="lerr"></div>
+    <div id="lf-login">
+      <div class="lfield"><label>Usuário</label><input type="text" id="l-user" placeholder="Seu nome de usuário" autocapitalize="none" autocorrect="off"></div>
+      <div class="lfield"><label>Senha</label><input type="password" id="l-pass" placeholder="Sua senha"></div>
+      <button class="lbtn" onclick="doLogin()">Entrar</button>
+    </div>
+    <div id="lf-reg" style="display:none">
+      <div class="lfield"><label>Nome completo</label><input type="text" id="r-name" placeholder="Seu nome"></div>
+      <div class="lfield"><label>Usuário</label><input type="text" id="r-user" placeholder="Escolha um usuário" autocapitalize="none" autocorrect="off"></div>
+      <div class="lfield"><label>Senha</label><input type="password" id="r-pass" placeholder="Mínimo 4 caracteres"></div>
+      <div class="lfield"><label>Confirmar senha</label><input type="password" id="r-pass2" placeholder="Repita a senha"></div>
+      <button class="lbtn" onclick="doReg()">Criar conta</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-logo">🚚 Embarque Pro</div>
+    <button class="hdr-user" onclick="doLogout()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span id="hdr-uname">—</span>
+    </button>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn on" id="nav-home" onclick="go('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Início
+    </button>
+    <button class="nav-btn" id="nav-cad" onclick="go('cad')">
+      <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4.03 3-9 3S3 13.66 3 12"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/></svg>Cadastros
+    </button>
+    <button class="nav-btn" id="nav-emb" onclick="go('emb')">
+      <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Embarque
+    </button>
+    <button class="nav-btn" id="nav-hist" onclick="go('hist')">
+      <svg viewBox="0 0 24 24"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 1 .5 4M3 21v-6h6"/></svg>Histórico
+    </button>
+  </nav>
+  <div class="content">
+
+    <div class="screen on" id="screen-home">
+      <div class="stats">
+        <div class="stat"><div class="stat-l">Produtos</div><div class="stat-v" id="s-prod">0</div></div>
+        <div class="stat"><div class="stat-l">Veículos</div><div class="stat-v" id="s-vei">0</div></div>
+        <div class="stat"><div class="stat-l">Motoristas</div><div class="stat-v" id="s-mot">0</div></div>
+        <div class="stat"><div class="stat-l">Embarques hoje</div><div class="stat-v" id="s-hj">0</div></div>
+      </div>
+      <div class="sec">Últimos embarques</div>
+      <div id="home-list"></div>
+    </div>
+
+    <div class="screen" id="screen-cad">
+      <div class="tabs">
+        <button class="tab on" id="tab-prod" onclick="cadTab('prod')">Produtos</button>
+        <button class="tab" id="tab-vei" onclick="cadTab('vei')">Veículos</button>
+        <button class="tab" id="tab-mot" onclick="cadTab('mot')">Motoristas</button>
+      </div>
+      <div id="sub-prod">
+        <div id="ap" class="alert"></div>
+        <div class="card">
+          <div class="card-title">Novo produto</div>
+          <div class="field"><label>Código (único)</label><input type="text" id="pc" placeholder="Ex: 001, ABC-10"></div>
+          <div class="field"><label>Descrição</label><input type="text" id="pd" placeholder="Nome do produto"></div>
+          <button class="btn btn-g" onclick="saveProd()" style="margin-top:4px">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Cadastrar produto
+          </button>
+        </div>
+        <div class="sec">Cadastrados</div>
+        <div id="list-prod"></div>
+      </div>
+      <div id="sub-vei" style="display:none">
+        <div id="av" class="alert"></div>
+        <div class="card">
+          <div class="card-title">Novo veículo</div>
+          <div class="field"><label>Placa</label><input type="text" id="vpl" placeholder="Ex: ABC-1234" oninput="this.value=this.value.toUpperCase()"></div>
+          <div class="field"><label>Marca</label><input type="text" id="vma" placeholder="Ex: Volvo, Scania, Mercedes"></div>
+          <div class="field"><label>Modelo</label><input type="text" id="vmo" placeholder="Ex: FH 460, R450"></div>
+          <button class="btn btn-g" onclick="saveVei()" style="margin-top:4px">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Cadastrar veículo
+          </button>
+        </div>
+        <div class="sec">Cadastrados</div>
+        <div id="list-vei"></div>
+      </div>
+      <div id="sub-mot" style="display:none">
+        <div id="am" class="alert"></div>
+        <div class="card">
+          <div class="card-title">Novo motorista</div>
+          <div class="field"><label>Nome completo</label><input type="text" id="mn" placeholder="Nome do motorista"></div>
+          <div class="field"><label>CPF</label><input type="text" id="mc" placeholder="000.000.000-00" maxlength="14" oninput="maskCPF(this)"></div>
+          <div class="field"><label>Data de nascimento</label><input type="date" id="mdt"></div>
+          <button class="btn btn-g" onclick="saveMot()" style="margin-top:4px">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Cadastrar motorista
+          </button>
+        </div>
+        <div class="sec">Cadastrados</div>
+        <div id="list-mot"></div>
+      </div>
+    </div>
+
+    <div class="screen" id="screen-emb">
+      <div id="ae" class="alert"></div>
+      <div class="card">
+        <div class="card-title">Dados do embarque</div>
+        <div class="field"><label>Data</label><input type="date" id="e-data"></div>
+        <div class="field"><label>Destino (opcional)</label><input type="text" id="e-dest" placeholder="Ex: São Paulo, Cliente X"></div>
+        <div class="field">
+          <label>Veículo</label>
+          <div class="pick-field" onclick="openSheet('vei')">
+            <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            <span class="pf-lbl" id="pf-vei-lbl">Toque para buscar veículo</span>
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+        </div>
+        <div class="field">
+          <label>Motorista</label>
+          <div class="pick-field" onclick="openSheet('mot')">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="pf-lbl" id="pf-mot-lbl">Toque para buscar motorista</span>
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Adicionar produto</div>
+        <div class="add-row">
+          <div style="flex:1">
+            <div class="pick-field" onclick="openSheet('prod')">
+              <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              <span class="pf-lbl" id="pf-prod-lbl">Buscar produto</span>
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+          </div>
+          <div style="flex:0 0 72px">
+            <input type="number" id="e-qty" value="1" min="1" style="height:44px;text-align:center;border:1.5px solid var(--border2);border-radius:var(--r8);font-family:var(--mono);font-size:15px;background:var(--bg);width:100%;outline:none">
+          </div>
+        </div>
+        <button class="btn btn-o" onclick="addItem()" style="margin-top:10px">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Adicionar item
+        </button>
+      </div>
+      <div id="items-area" style="display:none">
+        <div class="card">
+          <div class="card-title">Itens do embarque</div>
+          <div id="items-list"></div>
+          <div style="text-align:right;font-size:13px;color:var(--text2);margin-top:10px;padding-top:8px;border-top:1px solid var(--border)">
+            Total: <strong id="items-total" style="color:var(--text);font-size:15px;font-family:var(--display)">0</strong> itens
+          </div>
+        </div>
+      </div>
+      <button class="gravar" onclick="gravar()">
+        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Gravar embarque
+      </button>
+    </div>
+
+    <div class="screen" id="screen-hist">
+      <div class="filter-row">
+        <input type="date" id="hf-data" onchange="renderHist()">
+        <input type="text" id="hf-vei" placeholder="Placa..." oninput="renderHist()">
+      </div>
+      <div id="hist-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SHEET BUSCA -->
+<div class="overlay" id="ov" onclick="closeSheet()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="sheet-title">Selecionar</div>
+    <div class="ss">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="sheet-q" placeholder="Buscar..." oninput="renderSheet()">
+    </div>
+    <div class="sheet-list" id="sheet-body"></div>
+  </div>
+</div>
+
+<!-- SHEET DETALHE -->
+<div class="overlay" id="ov-det" onclick="closeDetModal()">
+  <div class="sheet" style="max-height:92vh" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div id="det-content" style="overflow-y:auto;flex:1"></div>
+  </div>
+</div>
+
+<!-- SHEET FINALIZAR -->
+<div class="overlay" id="ov-fin" onclick="closeFin()">
+  <div class="sheet" style="max-height:92vh" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Registrar retorno</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:14px;flex-shrink:0">Informe a quantidade que <strong>retornou</strong> para a empresa de cada produto.</div>
+    <div id="fin-list" style="overflow-y:auto;flex:1"></div>
+    <div style="flex-shrink:0;margin-top:12px">
+      <button class="btn btn-g" onclick="confirmarFin()" style="padding:14px;font-size:15px;font-family:var(--display)">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Confirmar finalização
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+var STORE_KEY='embarque_pro_v1';
+var DB={users:{},prod:[],vei:[],mot:[],emb:[]};
+var currentUser=null;
+var selVei=null,selMot=null,selProd=null,items=[],sheetType='',finId=null;
+
+function today(){return new Date().toISOString().split('T')[0];}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function initials(n){return n.split(' ').map(function(w){return w[0]||'';}).join('').substring(0,2).toUpperCase();}
+
+function loadDB(){
+  try{var raw=localStorage.getItem(STORE_KEY);if(raw){var d=JSON.parse(raw);if(d&&d.users)DB=d;}}catch(e){}
+}
+function saveDB(cb){
+  var ind=document.getElementById('save-ind');ind.classList.add('on');
+  setTimeout(function(){
+    try{localStorage.setItem(STORE_KEY,JSON.stringify(DB));}catch(e){}
+    ind.classList.remove('on');
+    if(cb)cb();
+  },350);
+}
+
+function loginTab(t){
+  document.getElementById('lt-login').className='login-tab'+(t==='login'?' on':'');
+  document.getElementById('lt-reg').className='login-tab'+(t==='reg'?' on':'');
+  document.getElementById('lf-login').style.display=t==='login'?'block':'none';
+  document.getElementById('lf-reg').style.display=t==='reg'?'block':'none';
+  document.getElementById('lerr').className='lerr';
+}
+function showLErr(msg){var el=document.getElementById('lerr');el.textContent=msg;el.className='lerr on';}
+
+function doLogin(){
+  var u=document.getElementById('l-user').value.trim().toLowerCase();
+  var p=document.getElementById('l-pass').value;
+  if(!u||!p)return showLErr('Preencha usuário e senha.');
+  if(!DB.users[u])return showLErr('Usuário não encontrado.');
+  if(DB.users[u].pass!==btoa(unescape(encodeURIComponent(p))))return showLErr('Senha incorreta.');
+  currentUser=u;localStorage.setItem('emb_session',u);startApp();
+}
+function doReg(){
+  var name=document.getElementById('r-name').value.trim();
+  var u=document.getElementById('r-user').value.trim().toLowerCase();
+  var p=document.getElementById('r-pass').value;
+  var p2=document.getElementById('r-pass2').value;
+  if(!name||!u||!p)return showLErr('Preencha todos os campos.');
+  if(p!==p2)return showLErr('As senhas não coincidem.');
+  if(p.length<4)return showLErr('Senha deve ter ao menos 4 caracteres.');
+  if(DB.users[u])return showLErr('Usuário já existe.');
+  DB.users[u]={name:name,pass:btoa(unescape(encodeURIComponent(p)))};
+  saveDB(function(){currentUser=u;localStorage.setItem('emb_session',u);startApp();});
+}
+function doLogout(){
+  if(!confirm('Sair da conta?'))return;
+  currentUser=null;localStorage.removeItem('emb_session');
+  document.getElementById('app').classList.remove('on');
+  document.getElementById('login-screen').classList.add('on');
+  loginTab('login');
+  document.getElementById('l-user').value='';document.getElementById('l-pass').value='';
+}
+function startApp(){
+  document.getElementById('login-screen').classList.remove('on');
+  document.getElementById('app').classList.add('on');
+  document.getElementById('hdr-uname').textContent=DB.users[currentUser]?DB.users[currentUser].name:currentUser;
+  document.getElementById('e-data').value=today();
+  go('home');
+}
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on');});
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('on');});
+  document.getElementById('screen-'+id).classList.add('on');
+  document.getElementById('nav-'+id).classList.add('on');
+  if(id==='home')renderHome();
+  if(id==='cad')cadTab('prod');
+  if(id==='hist')renderHist();
+}
+function showAlert(id,msg,type){
+  var el=document.getElementById(id);
+  el.className='alert '+(type==='s'?'al-s':'al-e')+' on';
+  el.textContent=msg;
+  setTimeout(function(){el.className='alert';},3000);
+}
+function cadTab(t){
+  ['prod','vei','mot'].forEach(function(x){
+    document.getElementById('sub-'+x).style.display=x===t?'block':'none';
+    document.getElementById('tab-'+x).className='tab'+(x===t?' on':'');
+  });
+  if(t==='prod')renderCadProd();
+  if(t==='vei')renderCadVei();
+  if(t==='mot')renderCadMot();
+}
+function maskCPF(el){
+  var v=el.value.replace(/\D/g,'').substring(0,11);
+  if(v.length>9)v=v.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/,'$1.$2.$3-$4');
+  else if(v.length>6)v=v.replace(/(\d{3})(\d{3})(\d{0,3})/,'$1.$2.$3');
+  else if(v.length>3)v=v.replace(/(\d{3})(\d{0,3})/,'$1.$2');
+  el.value=v;
+}
+
+function saveProd(){
+  var c=document.getElementById('pc').value.trim().toUpperCase();
+  var d=document.getElementById('pd').value.trim();
+  if(!c)return showAlert('ap','Informe o código.','e');
+  if(!d)return showAlert('ap','Informe a descrição.','e');
+  if(DB.prod.find(function(p){return p.c===c;}))return showAlert('ap','Código já cadastrado!','e');
+  DB.prod.push({c:c,d:d});
+  saveDB(function(){document.getElementById('pc').value='';document.getElementById('pd').value='';renderCadProd();showAlert('ap','✓ Produto cadastrado!','s');});
+}
+function delProd(c){
+  if(!confirm('Excluir produto '+c+'?'))return;
+  DB.prod=DB.prod.filter(function(p){return p.c!==c;});saveDB(renderCadProd);
+}
+function renderCadProd(){
+  var el=document.getElementById('list-prod');
+  if(!DB.prod.length){el.innerHTML='<div class="empty"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Nenhum produto</div>';return;}
+  el.innerHTML='<div class="card">'+DB.prod.map(function(p){return '<div class="li"><div class="li-ic ig"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div class="li-info"><strong>'+esc(p.d)+'</strong><span class="mono">'+esc(p.c)+'</span></div><button class="btn btn-r btn-sm" onclick="delProd(\''+esc(p.c)+'\')">🗑</button></div>';}).join('')+'</div>';
+}
+
+function saveVei(){
+  var pl=document.getElementById('vpl').value.trim().toUpperCase().replace(/\s/g,'');
+  var ma=document.getElementById('vma').value.trim();
+  var mo=document.getElementById('vmo').value.trim();
+  if(!pl)return showAlert('av','Informe a placa.','e');
+  if(!ma)return showAlert('av','Informe a marca.','e');
+  if(!mo)return showAlert('av','Informe o modelo.','e');
+  if(DB.vei.find(function(v){return v.pl===pl;}))return showAlert('av','Placa já cadastrada!','e');
+  DB.vei.push({pl:pl,ma:ma,mo:mo});
+  saveDB(function(){document.getElementById('vpl').value='';document.getElementById('vma').value='';document.getElementById('vmo').value='';renderCadVei();showAlert('av','✓ Veículo cadastrado!','s');});
+}
+function delVei(pl){
+  if(!confirm('Excluir veículo '+pl+'?'))return;
+  DB.vei=DB.vei.filter(function(v){return v.pl!==pl;});saveDB(renderCadVei);
+}
+function renderCadVei(){
+  var el=document.getElementById('list-vei');
+  if(!DB.vei.length){el.innerHTML='<div class="empty"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Nenhum veículo</div>';return;}
+  el.innerHTML='<div class="card">'+DB.vei.map(function(v){return '<div class="li"><div class="li-ic ib"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div><div class="li-info"><strong class="mono">'+esc(v.pl)+'</strong><span>'+esc(v.ma)+' '+esc(v.mo)+'</span></div><button class="btn btn-r btn-sm" onclick="delVei(\''+esc(v.pl)+'\')">🗑</button></div>';}).join('')+'</div>';
+}
+
+function saveMot(){
+  var n=document.getElementById('mn').value.trim();
+  var c=document.getElementById('mc').value.trim();
+  var dt=document.getElementById('mdt').value;
+  if(!n)return showAlert('am','Informe o nome.','e');
+  if(!c||c.length<14)return showAlert('am','CPF inválido.','e');
+  if(DB.mot.find(function(m){return m.c===c;}))return showAlert('am','CPF já cadastrado!','e');
+  DB.mot.push({n:n,c:c,dt:dt});
+  saveDB(function(){document.getElementById('mn').value='';document.getElementById('mc').value='';document.getElementById('mdt').value='';renderCadMot();showAlert('am','✓ Motorista cadastrado!','s');});
+}
+function delMot(c){
+  if(!confirm('Excluir motorista?'))return;
+  DB.mot=DB.mot.filter(function(m){return m.c!==c;});saveDB(renderCadMot);
+}
+function renderCadMot(){
+  var el=document.getElementById('list-mot');
+  if(!DB.mot.length){el.innerHTML='<div class="empty"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Nenhum motorista</div>';return;}
+  el.innerHTML='<div class="card">'+DB.mot.map(function(m){return '<div class="li"><div class="avatar">'+esc(initials(m.n))+'</div><div class="li-info"><strong>'+esc(m.n)+'</strong><span class="mono">'+esc(m.c)+'</span></div><button class="btn btn-r btn-sm" onclick="delMot(\''+esc(m.c)+'\')">🗑</button></div>';}).join('')+'</div>';
+}
+
+function openSheet(type){
+  sheetType=type;
+  document.getElementById('sheet-q').value='';
+  var titles={vei:'Selecionar veículo',mot:'Selecionar motorista',prod:'Selecionar produto'};
+  document.getElementById('sheet-title').textContent=titles[type];
+  renderSheet();
+  document.getElementById('ov').classList.add('on');
+  setTimeout(function(){document.getElementById('sheet-q').focus();},150);
+}
+function closeSheet(){document.getElementById('ov').classList.remove('on');}
+function renderSheet(){
+  var q=document.getElementById('sheet-q').value.toLowerCase();
+  var body=document.getElementById('sheet-body');
+  if(sheetType==='vei'){
+    var list=DB.vei.filter(function(v){return v.pl.toLowerCase().includes(q)||v.ma.toLowerCase().includes(q)||v.mo.toLowerCase().includes(q);});
+    if(!list.length){body.innerHTML='<div class="empty" style="padding:20px">Nenhum veículo encontrado</div>';return;}
+    body.innerHTML=list.map(function(v){var s=selVei&&selVei.pl===v.pl;return '<div class="s-row'+(s?' sel':'')+'" onclick="pickVei(\''+esc(v.pl)+'\')"><div class="li-ic ib" style="width:36px;height:36px;border-radius:9px"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div><div class="s-row-info"><strong class="mono">'+esc(v.pl)+'</strong><span>'+esc(v.ma)+' '+esc(v.mo)+'</span></div>'+(s?'<div class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>':'')+'</div>';}).join('');
+  }else if(sheetType==='mot'){
+    var list=DB.mot.filter(function(m){return m.n.toLowerCase().includes(q)||m.c.includes(q);});
+    if(!list.length){body.innerHTML='<div class="empty" style="padding:20px">Nenhum motorista encontrado</div>';return;}
+    body.innerHTML=list.map(function(m){var s=selMot&&selMot.c===m.c;return '<div class="s-row'+(s?' sel':'')+'" onclick="pickMot(\''+esc(m.c)+'\')"><div class="avatar" style="width:36px;height:36px;font-size:12px">'+esc(initials(m.n))+'</div><div class="s-row-info"><strong>'+esc(m.n)+'</strong><span class="mono">'+esc(m.c)+'</span></div>'+(s?'<div class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>':'')+'</div>';}).join('');
+  }else if(sheetType==='prod'){
+    var list=DB.prod.filter(function(p){return p.c.toLowerCase().includes(q)||p.d.toLowerCase().includes(q);});
+    if(!list.length){body.innerHTML='<div class="empty" style="padding:20px">Nenhum produto encontrado</div>';return;}
+    body.innerHTML=list.map(function(p){var s=selProd&&selProd.c===p.c;return '<div class="s-row'+(s?' sel':'')+'" onclick="pickProd(\''+esc(p.c)+'\')"><div class="li-ic ig" style="width:36px;height:36px;border-radius:9px"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div class="s-row-info"><strong>'+esc(p.d)+'</strong><span class="mono">'+esc(p.c)+'</span></div>'+(s?'<div class="chk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>':'')+'</div>';}).join('');
+  }
+}
+function pickVei(pl){selVei=DB.vei.find(function(v){return v.pl===pl;})||null;var lbl=document.getElementById('pf-vei-lbl');if(selVei){lbl.textContent=selVei.pl+' — '+selVei.ma+' '+selVei.mo;lbl.classList.add('ok');}closeSheet();}
+function pickMot(c){selMot=DB.mot.find(function(m){return m.c===c;})||null;var lbl=document.getElementById('pf-mot-lbl');if(selMot){lbl.textContent=selMot.n;lbl.classList.add('ok');}closeSheet();}
+function pickProd(c){selProd=DB.prod.find(function(p){return p.c===c;})||null;var lbl=document.getElementById('pf-prod-lbl');if(selProd){lbl.textContent=selProd.d+' ('+selProd.c+')';lbl.classList.add('ok');}closeSheet();}
+
+function addItem(){
+  if(!selProd)return showAlert('ae','Selecione um produto pela lupa.','e');
+  var qty=parseInt(document.getElementById('e-qty').value)||1;
+  if(qty<1)return showAlert('ae','Quantidade inválida.','e');
+  var ex=items.find(function(i){return i.c===selProd.c;});
+  if(ex){ex.qty+=qty;}else{items.push({c:selProd.c,d:selProd.d,qty:qty});}
+  selProd=null;var lbl=document.getElementById('pf-prod-lbl');lbl.textContent='Buscar produto';lbl.classList.remove('ok');
+  document.getElementById('e-qty').value=1;renderItems();
+}
+function removeItem(c){items=items.filter(function(i){return i.c!==c;});renderItems();}
+function changeQty(c,delta){var it=items.find(function(i){return i.c===c;});if(!it)return;it.qty=Math.max(1,it.qty+delta);renderItems();}
+function setQty(c,v){var it=items.find(function(i){return i.c===c;});if(!it)return;var n=parseInt(v);if(!isNaN(n)&&n>=1)it.qty=n;renderItems();}
+function renderItems(){
+  var area=document.getElementById('items-area');
+  var list=document.getElementById('items-list');
+  var total=items.reduce(function(s,i){return s+i.qty;},0);
+  document.getElementById('items-total').textContent=total;
+  if(!items.length){area.style.display='none';return;}
+  area.style.display='block';
+  list.innerHTML=items.map(function(it){return '<div class="item-row"><div class="item-info"><strong>'+esc(it.d)+'</strong><span>'+esc(it.c)+'</span></div><div class="qc"><button class="qb" onclick="changeQty(\''+esc(it.c)+'\',-1)">−</button><input class="qv" type="number" min="1" value="'+it.qty+'" onchange="setQty(\''+esc(it.c)+'\',this.value)"><button class="qb" onclick="changeQty(\''+esc(it.c)+'\',1)">+</button></div><button class="btn btn-r btn-sm" onclick="removeItem(\''+esc(it.c)+'\')">🗑</button></div>';}).join('');
+}
+
+function gravar(){
+  var data=document.getElementById('e-data').value;
+  var dest=document.getElementById('e-dest').value.trim();
+  if(!data)return showAlert('ae','Informe a data.','e');
+  if(!selVei)return showAlert('ae','Selecione o veículo.','e');
+  if(!selMot)return showAlert('ae','Selecione o motorista.','e');
+  if(!items.length)return showAlert('ae','Adicione ao menos um produto.','e');
+  var total=items.reduce(function(s,i){return s+i.qty;},0);
+  DB.emb.unshift({id:Date.now(),data:data,dest:dest,vei:Object.assign({},selVei),mot:Object.assign({},selMot),items:items.map(function(i){return Object.assign({},i);}),total:total,status:'aberto',retorno:null,criadoPor:currentUser});
+  saveDB(function(){
+    selVei=null;selMot=null;selProd=null;items=[];
+    ['pf-vei-lbl','pf-mot-lbl','pf-prod-lbl'].forEach(function(id){var el=document.getElementById(id);el.classList.remove('ok');});
+    document.getElementById('pf-vei-lbl').textContent='Toque para buscar veículo';
+    document.getElementById('pf-mot-lbl').textContent='Toque para buscar motorista';
+    document.getElementById('pf-prod-lbl').textContent='Buscar produto';
+    document.getElementById('e-dest').value='';document.getElementById('e-data').value=today();document.getElementById('e-qty').value=1;
+    renderItems();showAlert('ae','✓ Embarque gravado!','s');renderHome();
+  });
+}
+
+function renderHome(){
+  document.getElementById('s-prod').textContent=DB.prod.length;
+  document.getElementById('s-vei').textContent=DB.vei.length;
+  document.getElementById('s-mot').textContent=DB.mot.length;
+  document.getElementById('s-hj').textContent=DB.emb.filter(function(e){return e.data===today();}).length;
+  var div=document.getElementById('home-list');
+  if(!DB.emb.length){div.innerHTML='<div class="empty"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Nenhum embarque registrado</div>';return;}
+  div.innerHTML=DB.emb.slice(0,6).map(function(e){return embCard(e);}).join('');
+}
+
+function renderHist(){
+  var fd=document.getElementById('hf-data').value;
+  var fc=document.getElementById('hf-vei').value.trim().toUpperCase();
+  var list=DB.emb;
+  if(fd)list=list.filter(function(e){return e.data===fd;});
+  if(fc)list=list.filter(function(e){return e.vei.pl.includes(fc);});
+  var div=document.getElementById('hist-list');
+  if(!list.length){div.innerHTML='<div class="empty"><svg viewBox="0 0 24 24"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 1 .5 4M3 21v-6h6"/></svg>Nenhum embarque encontrado</div>';return;}
+  div.innerHTML=list.map(function(e){return embCard(e);}).join('');
+}
+
+function embCard(e){
+  var d=e.data?e.data.split('-').reverse().join('/'):'';
+  var fin=e.status==='finalizado';
+  return '<div class="emb-card'+(fin?' finalizado':'')+'" onclick="openDet('+e.id+')">'+
+    '<div class="emb-top">'+
+    '<div class="li-ic '+(fin?'ia':'ib')+'" style="width:42px;height:42px;border-radius:11px"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>'+
+    '<div class="emb-info"><div class="placa">'+esc(e.vei.pl)+'</div><div class="sub">'+esc(e.vei.ma)+' '+esc(e.vei.mo)+'</div><div class="sub">👤 '+esc(e.mot.n)+'</div><div class="sub">'+d+(e.dest?' · '+esc(e.dest):'')+'</div></div>'+
+    '<div class="emb-right"><span class="badge '+(fin?'badge-a':'badge-g')+'">'+e.total+' itens</span><div style="margin-top:4px"><span class="badge '+(fin?'badge-p':'badge-k')+'">'+(fin?'✓ Finalizado':'Em aberto')+'</span></div></div>'+
+    '</div></div>';
+}
+
+function openDet(id){
+  var e=DB.emb.find(function(x){return x.id===id;});if(!e)return;
+  var d=e.data?e.data.split('-').reverse().join('/'):'';
+  var fin=e.status==='finalizado';
+  var html='<div style="font-size:19px;font-weight:800;font-family:var(--mono);letter-spacing:.5px;margin-bottom:4px">🚚 '+esc(e.vei.pl)+'</div>'+
+    '<div style="font-size:13px;color:var(--text2);margin-bottom:14px">'+esc(e.vei.ma)+' '+esc(e.vei.mo)+' · '+d+(e.dest?' · '+esc(e.dest):'')+'</div>'+
+    '<div style="display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:var(--r12);padding:10px 12px;margin-bottom:14px">'+
+    '<div class="avatar">'+esc(initials(e.mot.n))+'</div>'+
+    '<div><div style="font-size:14px;font-weight:700">'+esc(e.mot.n)+'</div><div style="font-size:12px;color:var(--text2);font-family:var(--mono)">'+esc(e.mot.c)+'</div></div></div>';
+  if(fin&&e.retorno){
+    var totalRet=e.retorno.reduce(function(s,r){return s+r.ret;},0);
+    var totalVend=e.total-totalRet;
+    html+='<div class="stats" style="margin-bottom:14px">'+
+      '<div class="stat"><div class="stat-l">Embarcado</div><div class="stat-v">'+e.total+'</div></div>'+
+      '<div class="stat"><div class="stat-l">Retornou</div><div class="stat-v" style="color:var(--at)">'+totalRet+'</div></div>'+
+      '<div class="stat"><div class="stat-l">Vendido</div><div class="stat-v" style="color:var(--g)">'+totalVend+'</div></div>'+
+      '<div class="stat"><div class="stat-l">Status</div><div class="stat-v" style="font-size:20px">✅</div></div></div>';
+    html+='<div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Detalhamento por produto</div>'+
+      '<div class="card" style="padding:0;overflow:hidden;margin-bottom:14px">'+
+      '<table class="dtable"><thead><tr><th>Produto</th><th style="text-align:right">Emb.</th><th style="text-align:right">Ret.</th><th style="text-align:right">Vend.</th></tr></thead><tbody>';
+    e.retorno.forEach(function(r){
+      var vend=r.qty-r.ret;
+      html+='<tr><td><div style="font-weight:700;font-size:12px">'+esc(r.d)+'</div><div style="font-size:11px;color:var(--text2);font-family:var(--mono)">'+esc(r.c)+'</div></td><td class="num">'+r.qty+'</td><td class="num" style="color:var(--at)">'+r.ret+'</td><td class="num sold">'+vend+'</td></tr>';
+    });
+    html+='</tbody></table></div>';
+  }else{
+    html+='<div class="stats" style="margin-bottom:14px">'+
+      '<div class="stat"><div class="stat-l">Total itens</div><div class="stat-v">'+e.total+'</div></div>'+
+      '<div class="stat"><div class="stat-l">Produtos</div><div class="stat-v">'+e.items.length+'</div></div></div>';
+    html+='<div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Produtos embarcados</div>'+
+      '<div class="card" style="margin-bottom:14px">'+
+      e.items.map(function(i){return '<div class="li"><div class="li-info"><strong>'+esc(i.d)+'</strong><span class="mono">'+esc(i.c)+'</span></div><span class="badge badge-g">× '+i.qty+'</span></div>';}).join('')+'</div>';
+    html+='<button class="btn btn-a" onclick="abrirFin('+e.id+')" style="margin-bottom:10px">'+
+      '<svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Finalizar embarque</button>';
+    html+='<button class="btn btn-r" onclick="delEmb('+e.id+')">🗑 Excluir embarque</button>';
+  }
+  document.getElementById('det-content').innerHTML=html;
+  document.getElementById('ov-det').classList.add('on');
+}
+function closeDetModal(){document.getElementById('ov-det').classList.remove('on');}
+function delEmb(id){
+  if(!confirm('Excluir este embarque?'))return;
+  DB.emb=DB.emb.filter(function(e){return e.id!==id;});
+  saveDB(function(){closeDetModal();renderHist();renderHome();});
+}
+
+function abrirFin(id){
+  var e=DB.emb.find(function(x){return x.id===id;});if(!e)return;
+  finId=id;closeDetModal();
+  document.getElementById('fin-list').innerHTML=e.items.map(function(it){
+    return '<div class="item-row"><div class="item-info"><strong>'+esc(it.d)+'</strong><span>'+esc(it.c)+' · Emb: <b>'+it.qty+'</b></span></div>'+
+      '<div style="text-align:right;flex-shrink:0">'+
+      '<div style="font-size:11px;color:var(--text2);margin-bottom:3px;font-weight:700;text-transform:uppercase">Retornou</div>'+
+      '<div class="qc" style="justify-content:flex-end">'+
+      '<button class="qb" onclick="retDelta(\''+esc(it.c)+'\',-1)">−</button>'+
+      '<input class="qv" id="ret-'+esc(it.c)+'" type="number" min="0" max="'+it.qty+'" value="0">'+
+      '<button class="qb" onclick="retDelta(\''+esc(it.c)+'\',1,'+it.qty+')">+</button>'+
+      '</div></div></div>';
+  }).join('');
+  document.getElementById('ov-fin').classList.add('on');
+}
+function closeFin(){document.getElementById('ov-fin').classList.remove('on');}
+function retDelta(c,delta,max){
+  var inp=document.getElementById('ret-'+c);if(!inp)return;
+  var v=(parseInt(inp.value)||0)+delta;
+  if(v<0)v=0;if(max!==undefined&&v>max)v=max;inp.value=v;
+}
+function confirmarFin(){
+  var e=DB.emb.find(function(x){return x.id===finId;});if(!e)return;
+  var retorno=e.items.map(function(it){
+    var inp=document.getElementById('ret-'+esc(it.c));
+    var ret=inp?Math.min(parseInt(inp.value)||0,it.qty):0;
+    return {c:it.c,d:it.d,qty:it.qty,ret:ret};
+  });
+  e.status='finalizado';e.retorno=retorno;
+  saveDB(function(){closeFin();renderHome();renderHist();openDet(finId);});
+}
+
+(function(){
+  loadDB();
+  var session=localStorage.getItem('emb_session');
+  setTimeout(function(){
+    document.getElementById('loading').classList.add('hide');
+    setTimeout(function(){
+      document.getElementById('loading').style.display='none';
+      if(session&&DB.users[session]){currentUser=session;startApp();}
+      else{document.getElementById('login-screen').classList.add('on');}
+    },400);
+  },1000);
+})();
+</script>
+</body>
+</html>
